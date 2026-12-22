@@ -280,11 +280,27 @@
     DIFD4&rsquo;s moves by under a gigabyte. A node whose disk demand is
     predictable to within a gigabyte can be sized honestly.</p>
 
-    <p><strong>This patch does not reduce memory.</strong> An earlier version of
-    this page said it did. That figure was taken before DIFD4 joined the active
-    set; taking part in consensus added roughly 5&nbsp;GiB, and DIFD4 now uses
-    about as much memory as a standard node. It runs on a 16&nbsp;GB machine with
-    a 13&nbsp;GiB cap, with no restarts and no out-of-memory events.</p>
+    <p><strong>The patch does not reduce memory, but one environment variable
+    does.</strong> An earlier version of this page credited the patch with a
+    memory saving. That figure was taken before DIFD4 joined the active set, and
+    once it was validating it used about as much memory as a standard node.</p>
+
+    <p>Much of that turned out to be the system memory allocator (glibc) holding
+    on to space it was no longer using. Setting <code>MALLOC_ARENA_MAX=2</code>
+    cut DIFD4&rsquo;s memory, including swap, by about a third: from
+    12.5&nbsp;GiB to 8.5&nbsp;GiB, nine days after the restart. It was still
+    rising slowly at that point, by about 0.06&nbsp;GiB a day. The variable
+    doesn&rsquo;t depend on the patch, but we have only measured it on patched
+    nodes. It can also slow a node that serves heavy API traffic, so test it
+    first if yours does.</p>
+
+    <p><strong>Update, October 2026.</strong> DIFD4 has since moved to a smaller
+    setup: old transaction history is pruned, the Java heap is 2&nbsp;GiB, the
+    caches are smaller, and the container is limited to 7,000&nbsp;MiB so that it
+    fits an 8&nbsp;GB machine. Over 3.7 days it held at about 3.4&nbsp;GiB and
+    made 1,071 proposals without missing one. Pruning also cut the ledger to
+    about 70&nbsp;GB, so the table above describes the node before that
+    change.</p>
 
     <p><strong>Caveats, because this is a work in progress.</strong> DIFD4 has
     only been in the active validator set since 17 September 2026, so the
